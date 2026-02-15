@@ -1,0 +1,47 @@
+version: "3.9"
+
+services:
+
+  frontend:
+    build: ./frontend
+    container_name: react-frontend
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+    networks:
+      - app-network
+
+  backend:
+    build: ./backend
+    container_name: fastapi-backend
+    ports:
+      - "8000:8000"
+    environment:
+      DB_HOST: mysql
+      DB_USER: root
+      DB_PASSWORD: admin
+      DB_NAME: testdb
+    depends_on:
+      - mysql
+    networks:
+      - app-network
+
+  mysql:
+    image: mysql:8
+    container_name: mysql-db
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: uvesh
+      MYSQL_DATABASE: testdb
+    volumes:
+      - db-data:/var/lib/mysql
+    
+    networks:
+      - app-network
+
+networks:
+  app-network:
+
+volumes:
+  db-data:
